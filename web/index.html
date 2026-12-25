@@ -1,62 +1,58 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="manager-token" content="{{.}}">
-<title>Seamless Manager</title>
-<link rel="stylesheet" href="/style.css">
-<script src="/app.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>ER Seamless Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-<main>
-<header><span>Elden Ring</span><h1>Seamless Manager</h1></header>
-<nav aria-label="Manager views">
-<button id="overview-tab" aria-controls="overview" aria-pressed="true">Overview</button>
-<button id="settings-tab" aria-controls="settings" aria-pressed="false">Mod settings</button>
-</nav>
-<p id="notice" role="status" hidden></p>
-<div id="overview">
-<section>
-<h2>Game location</h2>
-<form id="folder-form">
-<label for="folder">Elden Ring folder</label>
-<div class="row"><input id="folder" type="text" list="games" spellcheck="false" required><datalist id="games"></datalist><button>Use folder</button></div>
-</form>
-</section>
-<section>
-<h2>Seamless Co-op</h2>
-<dl><div><dt>Status</dt><dd id="status">Detecting</dd></div><div><dt>Installed version</dt><dd id="installed">—</dd></div><div><dt>Upstream release</dt><dd id="latest">—</dd></div></dl>
-<div class="row actions"><button id="check">Check for updates</button><button id="install" class="primary" disabled>Install</button></div>
-</section>
-<section>
-<h2>Copy vanilla characters</h2>
-<p id="save-copy-help"></p>
-<div id="save-choices" hidden>
-<label for="save-copy-choice">Vanilla save and co-op destination</label>
-<select id="save-copy-choice"></select>
-<p id="save-paths"></p>
-</div>
-<div class="row actions">
-<button id="rescan-saves">Rescan saves</button>
-<button id="copy-save" class="primary" disabled>Copy to Seamless Co-op</button>
-</div>
-</section>
-<section>
-<h2>Steam shortcut</h2>
-<p id="steam-help"></p>
-<label for="profiles">Steam account</label>
-<div class="row"><select id="profiles"></select><button id="shortcut">Add non-Steam game</button></div>
-</section>
-</div>
-<section id="settings" hidden>
-<h2>Mod settings</h2>
-<p id="settings-help"></p>
-<form id="settings-form">
-<div id="fields"></div>
-<button class="primary" id="save">Save settings</button>
-</form>
-</section>
-</main>
+  <aside class="sidebar">
+    <div class="brand"><img class="brand-icon" src="logo.png" alt=""><div><strong>Seamless Manager</strong><span>Elden Ring</span></div></div>
+    <nav aria-label="Manager">
+      <button data-view="setup" aria-current="page"><span aria-hidden="true">◫</span>Setup</button>
+      <button data-view="settings"><span aria-hidden="true">≡</span>Mod settings</button>
+      <button data-view="saves"><span aria-hidden="true">▣</span>Save files</button>
+      <button data-view="steam"><span aria-hidden="true">↗</span>Steam shortcut</button>
+    </nav>
+  </aside>
+  <main>
+    <header><h1 id="heading">Set up Seamless Co-op</h1><p id="description">Find your copy of Elden Ring and install the mod.</p></header>
+    <p id="notice" role="status" hidden></p>
+    <div id="setup" class="view">
+      <section class="card">
+        <div class="card-title"><span class="step">1</span><div><h2>Find Elden Ring</h2><p>Steam installations are detected automatically. You can also choose the folder yourself.</p></div></div>
+        <form id="folder-form">
+          <label for="folder">Game folder</label>
+          <div class="row"><input id="folder" list="libraries" spellcheck="false" placeholder="Folder containing eldenring.exe" required><datalist id="libraries"></datalist><button type="button" id="browse">Browse…</button><button type="submit">Use folder</button></div>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-title"><span class="step">2</span><div><h2>Install or update Seamless Co-op</h2><p>Check the mod author’s GitHub release, then choose whether to install it.</p></div><span id="status" class="badge">Looking for game</span></div>
+        <dl><div><dt>Installed version</dt><dd id="installed">—</dd></div><div><dt>Upstream release</dt><dd id="latest">—</dd></div></dl>
+        <div class="row"><button id="check">Check for updates</button><button id="install" class="primary" disabled>Install mod</button></div>
+      </section>
+      <section class="card">
+        <div class="card-title"><span class="step">3</span><div><h2>Get ready to play</h2><p>Set the same co-op password as your friends. Add the launcher to Steam to play through your library.</p></div></div>
+        <div class="row"><button data-view="settings">Open mod settings</button><button data-view="steam">Set up Steam shortcut</button></div>
+      </section>
+    </div>
+    <div id="settings" class="view" hidden>
+      <section class="card"><p id="settings-help" hidden></p><form id="settings-form"><div id="fields"></div><div id="settings-actions" class="row"><button class="primary" id="save" type="submit">Save settings</button><span id="dirty" hidden>Unsaved changes</span></div></form></section>
+    </div>
+    <div id="saves" class="view" hidden>
+      <section class="card"><h2>Copy vanilla characters</h2><p id="save-help"></p>
+      <div id="save-options" hidden><label for="save-choice">Vanilla save and co-op destination</label><select id="save-choice"></select><dl id="save-paths" hidden><div><dt>Copy from</dt><dd id="source"></dd></div><div><dt>Copy to</dt><dd id="destination"></dd></div></dl></div>
+      <div class="row"><button id="rescan">Rescan saves</button><button class="primary" id="copy" disabled>Copy to Seamless Co-op</button></div></section>
+    </div>
+    <div id="steam" class="view" hidden>
+      <section class="card"><h2>Add the launcher to your library</h2>
+      <ol id="steam-steps"><li>Fully exit Steam.</li><li>Choose the Steam account and select <strong>Add non-Steam game</strong>.</li><li>Open Steam again and find <strong>Elden Ring Seamless Co-op</strong> in your library.</li><li id="proton-step" hidden>Open the shortcut’s <strong>Properties → Compatibility</strong>. Force a Steam Play compatibility tool and select Proton.</li></ol>
+      <label for="profile">Steam account</label><div class="row"><select id="profile"></select><button class="primary" id="shortcut" disabled>Add non-Steam game</button></div></section>
+    </div>
+  </main>
+  <dialog id="confirm"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-message"></p><div class="row"><button value="cancel" autofocus>Cancel</button><button id="confirm-action" class="primary" value="accept">Continue</button></div></form></dialog>
 </body>
 </html>

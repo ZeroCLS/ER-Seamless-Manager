@@ -7,7 +7,6 @@ import (
 	"hash/crc32"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -27,7 +26,7 @@ func steamRoots() []string {
 	var candidates []string
 	if runtime.GOOS == "windows" {
 		for _, query := range [][]string{{`HKCU\Software\Valve\Steam`, "SteamPath"}, {`HKLM\Software\WOW6432Node\Valve\Steam`, "InstallPath"}} {
-			out, _ := exec.Command("reg", "query", query[0], "/v", query[1]).Output()
+			out, _ := commandOutput("reg", "query", query[0], "/v", query[1])
 			if _, path, ok := strings.Cut(string(out), "REG_SZ"); ok {
 				candidates = append(candidates, strings.TrimSpace(path))
 			}
@@ -127,7 +126,7 @@ func steamRunning() (bool, error) {
 func processRunning(name string) (bool, error) {
 	if runtime.GOOS == "windows" {
 		image := strings.TrimSuffix(name, ".exe") + ".exe"
-		output, err := exec.Command("tasklist", "/FI", "IMAGENAME eq "+image, "/FO", "CSV", "/NH").Output()
+		output, err := commandOutput("tasklist", "/FI", "IMAGENAME eq "+image, "/FO", "CSV", "/NH")
 		return strings.Contains(strings.ToLower(string(output)), `"`+image+`"`), err
 	}
 	processes, err := os.ReadDir("/proc")

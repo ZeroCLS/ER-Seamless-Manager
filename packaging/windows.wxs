@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="ER Seamless Manager" Language="1033" Version="1.0.0"
+           Manufacturer="ZeroCLS" UpgradeCode="E85871FE-37A5-4598-9254-AF9B277FE929">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of ER Seamless Manager is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="ManagerIcon" SourceFile="../dist/er-seamless-manager.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ManagerIcon" />
+    <Condition Message="This installer requires 64-bit Windows.">Installed OR VersionNT64</Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLFOLDER" Name="ER Seamless Manager">
+          <Component Id="ManagerExecutable" Guid="2724AEE0-7DE0-40D0-8680-F1AA0AF2656E" Win64="yes">
+            <File Id="ManagerExe" Name="ER Seamless Manager.exe" Source="../dist/ER-Seamless-Manager-windows-x86_64.exe" KeyPath="no" />
+            <RegistryValue Root="HKCU" Key="Software\ZeroCLS\ERSeamlessManager" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ManagerStartMenu" Name="ER Seamless Manager">
+          <Component Id="ManagerShortcut" Guid="5C1E6617-F953-4495-91FA-F3E593AE7B00" Win64="yes">
+            <Shortcut Id="StartMenuShortcut" Name="ER Seamless Manager"
+                      Description="Manage Elden Ring Seamless Co-op" Target="[#ManagerExe]"
+                      WorkingDirectory="INSTALLFOLDER" Icon="ManagerIcon" />
+            <RemoveFolder Id="RemoveStartMenu" On="uninstall" />
+            <RegistryValue Root="HKCU" Key="Software\ZeroCLS\ERSeamlessManager" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="ProductFeature" Title="ER Seamless Manager" Level="1">
+      <ComponentRef Id="ManagerExecutable" />
+      <ComponentRef Id="ManagerShortcut" />
+    </Feature>
+  </Product>
+</Wix>

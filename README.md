@@ -1,28 +1,84 @@
-# Seamless Manager
+<p align="center"><img src="web/logo.png" width="100" alt="ER Seamless Manager logo"></p>
 
-Manage Elden Ring Seamless Co-op on Windows, Linux, and Steam Deck desktop mode. The app is a single Go executable with an embedded interface that opens in your default browser. It listens on a temporary loopback port and keeps running until you close its terminal or press Ctrl+C.
+# ER Seamless Manager
 
-## Use
+Set up **Elden Ring Seamless Co-op** with your friends. The manager finds your Steam installation, downloads the mod, and walks you through the password and Steam shortcut. It opens in its own desktop window.
 
-1. Run the executable. The manager searches Steam libraries for Elden Ring. If it misses your installation, paste the Elden Ring folder or its `Game` directory into **Game location**.
-2. Select **Check for updates** to read the upstream GitHub release. Review the release label, then install if desired. The upstream release can be labelled beta.
-3. Open **Mod settings** to edit your co-op password and other settings. The editor groups options by INI section and shows the descriptions shipped with the mod.
-4. To add the launcher to Steam, fully exit Steam, select an account in the manager, and click **Add non-Steam game**. Restart Steam. On Linux or Steam Deck, open the shortcut’s **Properties → Compatibility** and force a Proton version before launching.
+**[Download ER Seamless Manager 1.0.0](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/tag/1.0.0)**
 
-5. To import your vanilla characters, exit Elden Ring and use **Copy vanilla characters**. On Linux, first launch Seamless Co-op to the main menu with the same Steam account, exit, and click **Rescan saves**.
+## 1. Install the manager
 
-On Windows the app finds the SteamID folder under `%APPDATA%/EldenRing`. On Linux it finds `ER0000.sl2` in Elden Ring’s Proton prefix (Steam app ID `1245620`) and looks for an existing co-op save with the same SteamID across the Steam libraries’ Proton prefixes. The copy uses the mod’s configured save extension, which defaults to `co2`. The manager preserves the original vanilla save. If the co-op destination already exists, it asks for confirmation and backs up that file beside the destination before replacing it. [Seamless Co-op save FAQ](https://ersc-docs.github.io/faq/#general-use)
+### Linux x86-64
 
-The manager recognizes an installation by finding `ersc_launcher.exe`, `SeamlessCoop/ersc.dll`, and `SeamlessCoop/ersc_settings.ini` beside `eldenring.exe`. That layout is the same under Proton. Steam’s library configuration and Elden Ring app manifest identify which library contains the game. The shortcut and the Proton prefix are independent of the presence of the mod files. [Seamless Co-op installation guide](https://ersc-docs.github.io/how-to-install-and-update/) · [Valve Proton](https://github.com/ValveSoftware/Proton)
+1. Download **ER-Seamless-Manager-linux-x86_64.AppImage** from the release.
+2. Right-click the downloaded file and open **Properties → Permissions**. Enable **Allow executing file as program**. If your file manager uses different wording, run the first command below from your Downloads folder.
+3. Double-click the AppImage. On Ubuntu 24.04 and newer, install WebKitGTK 4.1 if the window doesn't open. The AppImage uses your system’s WebKitGTK runtime.
 
-Updates use the ZIP from the mod author’s GitHub release and verify the published digest when available. The installer uses the new INI template and carries over matching section and key values. Previous mod files, including the old INI and any custom files, are retained in a `.seamless-backup-*` directory under `Game`. The installer keeps save files outside its update scope. For installations the manager did not create, the version displays as **Unknown**. [Upstream GitHub releases](https://github.com/yuiamoroll/EldenRingSeamlessCoopRelease/releases)
+   ```sh
+   chmod +x ER-Seamless-Manager-linux-x86_64.AppImage
+   sudo apt install libwebkit2gtk-4.1-0
+   ./ER-Seamless-Manager-linux-x86_64.AppImage
+   ```
 
-## Build
+   If you see a FUSE error, run `./ER-Seamless-Manager-linux-x86_64.AppImage --appimage-extract-and-run` from the same folder. On other distributions, look for WebKitGTK **4.1** in your package manager.
 
-Use Go 1.23 or later. The binaries use Go’s standard library and require no CGO. A desktop browser is required for the interface.
+### Windows x86-64 · untested
+
+1. Download **ER-Seamless-Manager-windows-x86_64.msi**. Double-click it and follow the installer, then open **ER Seamless Manager** from Start. For a portable copy, download the matching **.exe** and open it directly.
+2. If Windows asks for WebView2, install the **Evergreen Runtime** from [Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download-section) and reopen the app.
+
+**Windows testing and SmartScreen.** The Windows installer and portable executable were built but have yet to be run on Windows. Both files are unsigned because code signing is outside the maintainer’s budget. SmartScreen may show an unknown-publisher or unrecognized-app warning for the download. That warning can reflect signing or reputation. Verify the download came from this repository and use the release checksums if you want to confirm the file matches. [Microsoft SmartScreen documentation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+
+## 2. Install and configure Seamless Co-op
+
+1. Install **Elden Ring** in Steam. If the game is open, quit it.
+2. Open **ER Seamless Manager → Setup**. When a game folder is listed, the manager has already found it. Otherwise, click **Browse** and choose the Elden Ring folder. In Steam you can find it under **Elden Ring → Manage → Browse local files**.
+3. Click **Check for updates**, then **Install mod** and confirm. If the mod is installed already, review the release details on the mod author’s GitHub page before choosing **Install release**. Use the same mod version as your friends. [Seamless Co-op releases](https://github.com/yuiamoroll/EldenRingSeamlessCoopRelease/releases)
+4. Open **Mod settings**. Enter a **Co-op password** shared by everyone in your group and click **Save settings**.
+
+## 3. Launch the mod through Steam
+
+1. Fully exit Steam from its menu or tray icon.
+2. In the manager, open **Steam shortcut**, choose your Steam account, and click **Add non-Steam game**.
+3. Reopen Steam. Find **Elden Ring Seamless Co-op** in your library.
+4. **Linux only:** open the shortcut’s **Properties → Compatibility**. Enable **Force the use of a specific Steam Play compatibility tool** and select Proton.
+5. Click **Play** on the **Elden Ring Seamless Co-op** shortcut. For help starting a session, see the mod’s own guide. [Seamless Co-op install and play guide](https://ersc-docs.github.io/how-to-install-and-update/)
+
+## Optional: Copy your existing characters
+
+1. **Linux only:** Launch Seamless Co-op to its main menu once with the same Steam account you use for vanilla Elden Ring. Quit the game.
+2. Open **Save files** in the manager and click **Rescan saves**.
+3. Review the source and destination, click **Copy to Seamless Co-op**, and confirm. The manager copies your vanilla save and backs up any co-op save it replaces. [Seamless Co-op save FAQ](https://ersc-docs.github.io/faq/#general-use)
+
+## Updating the mod later
+
+Quit Elden Ring and use **Setup → Check for updates → Install release**. The installer preserves matching settings and keeps a backup of the previous mod files in the game folder. An installation performed outside the manager may show its version as **Unknown**.
+
+## Build from source
+
+The desktop window uses Wails. The HTML, CSS, JavaScript, and logo are embedded in the Go executable. Use Go 1.26 or newer.
+
+### Linux
+
+```sh
+sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev
+mkdir -p dist
+go test -tags webkit2_41 ./...
+CGO_ENABLED=1 go build -trimpath -tags 'production webkit2_41' -o dist/ER-Seamless-Manager-linux-x86_64 .
+# With appimagetool on PATH, or APPIMAGETOOL set to its path
+packaging/build-appimage.sh
+```
+
+### Windows
+
+The Windows build can be cross-compiled with CGO disabled. Generate the executable’s icon resource from the project logo first.
 
 ```sh
 mkdir -p dist
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o dist/seamless-manager-linux-amd64 .
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o dist/seamless-manager-windows-amd64.exe .
+go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon web/logo.png --manifest gui --product-name 'ER Seamless Manager' --product-version 1.0.0 --file-version 1.0.0
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -tags production -ldflags=-H=windowsgui -o dist/ER-Seamless-Manager-windows-x86_64.exe .
+python3 -c "from PIL import Image; Image.open('web/logo.png').save('dist/er-seamless-manager.ico')"
+wixl -a x64 -o dist/ER-Seamless-Manager-windows-x86_64.msi packaging/windows.wxs
 ```
+
+This is an independent manager for the Seamless Co-op mod. Elden Ring and the mod are separate downloads.

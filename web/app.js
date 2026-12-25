@@ -1,15 +1,27 @@
 "use strict";
 
 const el = id => document.getElementById(id);
-const token = document.querySelector('meta[name="manager-token"]').content;
+const bridge = () => window.go.main.Desktop;
+const drafts = new Map();
 let state;
 let busy = false;
-let settingsDirty = false;
+let nextAction;
 
-function field(tag, text) {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  return node;
+const views = {
+  setup: ["Set up Seamless Co-op", "Find your copy of Elden Ring and install the mod."],
+  settings: ["Mod settings", "Choose a shared password and adjust the options shipped with your version of the mod."],
+  saves: ["Save files", "Bring your vanilla characters into Seamless Co-op."],
+  steam: ["Steam shortcut", "Set up Steam to launch Elden Ring Seamless Co-op."],
+};
+
+function showView(id) {
+  for (const node of document.querySelectorAll(".view")) node.hidden = node.id !== id;
+  for (const button of document.querySelectorAll("nav [data-view]")) {
+    if (button.dataset.view === id) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  [el("heading").textContent, el("description").textContent] = views[id];
+  window.scrollTo(0, 0);
 }
 
 function notice(message, error = false) {
@@ -18,156 +30,180 @@ function notice(message, error = false) {
   el("notice").classList.toggle("error", error);
 }
 
-function showSavePaths() {
-  const pair = state?.SaveCopies?.[el("save-copy-choice").value];
-  const lines = el("save-paths");
-  lines.replaceChildren();
-  if (!pair) return;
-  for (const [label, path] of [["From", pair.Source], ["To", pair.Destination]]) {
-    lines.append(field("small", label + " · " + path));
-  }
-  if (pair.Replace) lines.append(field("small", "The existing co-op save will be backed up before replacement."));
+function element(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
-function render(previousProfile) {
-  el("folder").value = state.Game;
-  el("games").replaceChildren(...(state.Games || []).map(game => {
-    const option = field("option");
-    option.value = game;
-    return option;
-  }));
-  el("status").textContent = state.Status;
-  el("installed").textContent = state.Installed || (state.Status === "Installed" ? "Unknown" : "—");
-  el("latest").textContent = state.ReleaseTitle && state.ReleaseTitle !== state.Latest
-    ? state.ReleaseTitle + " · " + state.Latest : state.Latest || "—";
-  const installed = state.Status === "Installed";
-  el("install").textContent = !installed ? "Install" : !state.Installed ? "Install release over existing mod"
-    : state.Installed === state.Latest ? "Reinstall" : "Install upstream release";
+function choices(id, values, prompt) {
+  const select = el(id);
+  const previous = select.value;
+  select.replaceChildren(new Option(prompt, ""), ...values.map(([label, value]) => new Option(label, value)));
+  if (values.length === 1) select.value = values[0][1];
+  else if (values.some(([, value]) => value === previous)) select.value = previous;
+}
 
-  const profiles = el("profiles");
-  profiles.replaceChildren();
-  const placeholder = new Option(state.Profiles?.length ? "Choose a Steam account" : "No Steam accounts found", "");
-  profiles.add(placeholder);
-  for (const profile of state.Profiles || []) {
-    const account = profile.split(/[/\\]/).at(-2);
-    profiles.add(new Option("Account " + account + " · " + profile, profile));
+function currentSave() {
+  const key = el("save-choice").value;
+  return (state?.SaveCopies || []).find(pair => JSON.stringify([pair.Source, pair.Destination]) === key);
+}
+
+function showSave() {
+  const pair = currentSave();
+  el("save-paths").hidden = !pair;
+  if (pair) {
+    el("source").textContent = pair.Source;
+    el("destination").textContent = pair.Destination;
   }
-  profiles.value = (state.Profiles || []).includes(previousProfile) ? previousProfile : state.Profile;
-  el("steam-help").textContent = state.Platform === "linux"
-    ? "Exit Steam before adding the shortcut. After reopening Steam, select Proton in the shortcut’s Compatibility settings."
-    : "Exit Steam before adding the shortcut. Reopen Steam to see it in your library.";
+  controls();
+}
 
-  const saveSelect = el("save-copy-choice");
-  const saves = state.SaveCopies || [];
-  saveSelect.replaceChildren(new Option("Choose a save", ""));
-  saves.forEach((pair, index) => {
-    const account = pair.Source.split(/[/\\]/).at(-2);
-    saveSelect.add(new Option("Steam ID " + account + " · " + pair.Destination, index));
-  });
-  if (saves.length === 1) saveSelect.value = "0";
-  el("save-choices").hidden = !saves.length;
-  el("save-copy-help").textContent = state.SaveHelp || "Exit Elden Ring before copying your characters.";
-  showSavePaths();
+function render(resetFolder) {
+  if (resetFolder) el("folder").value = state.Game;
+  el("libraries").replaceChildren(...(state.Games || []).map(game => new Option(game)));
+  el("status").textContent = state.Status;
+  el("status").classList.toggle("ok", state.Status === "Installed");
+  el("installed").textContent = state.Installed || (state.Status === "Installed" ? "Unknown" : "—");
+  el("latest").textContent = state.ReleaseTitle || state.Latest || "—";
+  el("install").textContent = state.Status !== "Installed" ? "Install mod"
+    : state.Installed && state.Installed === state.Latest ? "Reinstall mod" : "Install release";
 
-  settingsDirty = false;
+  const settings = state.Settings || [];
   el("fields").replaceChildren();
-  const options = state.Settings || [];
-  el("settings-help").textContent = state.SettingsError || (options.length ? "" : "Select a folder with a Seamless Co-op settings file.");
-  let section, group;
-  for (const option of options) {
+  el("settings-help").textContent = state.SettingsError || "Install the mod to see its settings here.";
+  el("settings-help").hidden = settings.length > 0;
+  el("settings-actions").hidden = !settings.length;
+  let group, section;
+  for (const option of settings) {
     if (section !== option.Section) {
       section = option.Section;
-      group = field("fieldset");
-      group.append(field("legend", section));
+      group = element("fieldset");
+      group.append(element("legend", section));
       el("fields").append(group);
     }
-    const label = field("label", option.Key.replaceAll("_", " "));
-    const input = field("input");
-    input.name = option.ID;
-    input.value = option.Value;
+    const label = element("label", option.Key.toLowerCase() === "cooppassword" ? "Co-op password" : option.Key.replaceAll("_", " "));
+    const input = element("input");
     input.type = option.Key.toLowerCase() === "cooppassword" ? "password" : "text";
     input.autocomplete = "off";
+    input.value = drafts.get(option.ID) ?? option.Value;
+    input.oninput = () => {
+      if (input.value === option.Value) drafts.delete(option.ID);
+      else drafts.set(option.ID, input.value);
+      el("dirty").hidden = !drafts.size;
+    };
     label.append(input);
-    if (option.Help) label.append(field("small", option.Help));
+    if (option.Help) label.append(element("small", option.Help));
     group.append(label);
   }
+  el("dirty").hidden = !drafts.size;
+
+  const saves = state.SaveCopies || [];
+  el("save-options").hidden = !saves.length;
+  el("save-help").textContent = state.SaveHelp ||
+    "Exit Elden Ring before copying. The manager backs up an existing co-op save before replacing it.";
+  choices("save-choice", saves.map(pair => [pair.Destination, JSON.stringify([pair.Source, pair.Destination])]), "Choose a save");
+  el("proton-step").hidden = state.Platform !== "linux";
+  const profiles = state.Profiles || [];
+  choices("profile", profiles.map(path => ["Account " + path.split(/[/\\]/).at(-2) + " · " + path, path]), profiles.length ? "Choose a Steam account" : "No Steam accounts found");
+  showSave();
 }
 
 function controls() {
-  for (const input of document.querySelectorAll("form input, form button")) input.disabled = busy;
-  el("check").disabled = busy;
-  el("install").disabled = busy || !state?.Game || !state?.Latest;
-  el("profiles").disabled = busy || !state?.Profiles?.length;
-  el("shortcut").disabled = busy || !el("profiles").value || state?.Status !== "Installed";
-  el("rescan-saves").disabled = busy;
-  el("save-copy-choice").disabled = busy;
-  el("copy-save").disabled = busy || el("save-copy-choice").value === "";
+  for (const input of document.querySelectorAll("main button, main input, main select")) input.disabled = busy;
+  el("install").disabled = busy || !state?.Latest || !state?.Game;
   el("save").disabled = busy || !state?.Settings?.length;
+  el("copy").disabled = busy || !currentSave();
+  el("shortcut").disabled = busy || state?.Status !== "Installed" || !el("profile").value;
 }
 
-async function request(body) {
-  if (busy) return;
-  const profile = el("profiles").value;
+async function run(action, fields = {}, message = "Working…") {
+  if (busy || !state) return;
   busy = true;
   controls();
-  notice(body?.Action === "install" ? "Downloading and installing the release…" : "Working…");
+  notice(message);
   try {
-    const headers = {"X-Manager-Token": token};
-    const response = await fetch("/api", body
-      ? {method: "POST", headers: {...headers, "Content-Type": "application/json"}, body: JSON.stringify(body)}
-      : {headers});
-    if (!response.ok) throw new Error(await response.text());
-    const result = await response.json();
-    if (!result.Error || !state) {
-      state = result.State;
-      render(profile);
-    }
-    notice(result.Error || result.Message, Boolean(result.Error));
+    const result = await bridge().Action({Action: action, ...fields});
+    state = result.State;
+    if (["select", "save", "install"].includes(action)) drafts.clear();
+    render(action === "select");
+    notice(result.Message || (action === "rescan-saves" ? "Save locations refreshed." : ""));
   } catch (error) {
-    notice(error.message, true);
+    notice(error.message || String(error), true);
   } finally {
     busy = false;
     controls();
   }
 }
 
-function showSettings(show) {
-  if (!show && settingsDirty && !confirm("Leave mod settings with unsaved changes?")) return;
-  el("overview").hidden = show;
-  el("settings").hidden = !show;
-  el("overview-tab").setAttribute("aria-pressed", !show);
-  el("settings-tab").setAttribute("aria-pressed", show);
+function confirmAction(title, message, label, action) {
+  el("confirm-title").textContent = title;
+  el("confirm-message").textContent = message;
+  el("confirm-action").textContent = label;
+  nextAction = action;
+  el("confirm").returnValue = "";
+  el("confirm").showModal();
 }
 
-el("overview-tab").onclick = () => showSettings(false);
-el("settings-tab").onclick = () => showSettings(true);
-el("profiles").onchange = controls;
-el("save-copy-choice").onchange = () => { showSavePaths(); controls(); };
-el("rescan-saves").onclick = () => request({Action: "rescan-saves"});
-el("copy-save").onclick = () => {
-  const pair = state?.SaveCopies?.[el("save-copy-choice").value];
-  if (!pair) return;
-  const prompt = pair.Replace
-    ? "Back up and replace the co-op save at:\n" : "Create a co-op save at:\n";
-  if (confirm(prompt + pair.Destination)) {
-    request({Action: "copy-save", Source: pair.Source, Path: pair.Destination, Replace: pair.Replace});
-  }
+function selectFolder(path) {
+  const action = () => run("select", {Path: path}, "Checking your game folder…");
+  if (drafts.size) confirmAction("Switch game folders?", "Unsaved mod settings will be discarded.", "Switch folders", action);
+  else action();
+}
+
+for (const button of document.querySelectorAll("[data-view]")) button.onclick = () => showView(button.dataset.view);
+el("confirm").onclose = () => {
+  if (el("confirm").returnValue === "accept") nextAction();
 };
 el("folder-form").onsubmit = event => {
   event.preventDefault();
-  request({Action: "select", Path: el("folder").value});
+  selectFolder(el("folder").value);
 };
-el("check").onclick = () => request({Action: "check"});
-el("install").onclick = () => {
-  if (confirm("Install " + state.Latest + " into " + state.Game + "? Close Elden Ring before continuing.")) {
-    request({Action: "install", Tag: state.Latest});
+el("browse").onclick = async () => {
+  try {
+    const path = await bridge().ChooseFolder();
+    if (path) selectFolder(path);
+  } catch (error) {
+    notice(error.message || String(error), true);
   }
 };
-el("shortcut").onclick = () => request({Action: "shortcut", Path: el("profiles").value});
-el("fields").oninput = () => { settingsDirty = true; };
+el("check").onclick = () => run("check", {}, "Checking the upstream release…");
+el("install").onclick = () => confirmAction(
+  "Install Seamless Co-op " + state.Latest + "?",
+  "Exit Elden Ring before continuing. Previous mod files are backed up and matching saved settings are carried over." +
+    (drafts.size ? " Unsaved settings on the Mod settings tab will be discarded." : ""),
+  "Install", () => run("install", {Tag: state.Latest}, "Downloading and installing the release…"),
+);
 el("settings-form").onsubmit = event => {
   event.preventDefault();
-  const values = Object.fromEntries(new FormData(event.currentTarget));
-  request({Action: "save", Values: values});
+  run("save", {Values: Object.fromEntries(drafts)}, "Saving settings…");
 };
-request();
+el("rescan").onclick = () => run("rescan-saves", {}, "Looking for saves…");
+el("save-choice").onchange = showSave;
+el("copy").onclick = () => {
+  const pair = currentSave();
+  if (!pair) return;
+  confirmAction(
+    pair.Replace ? "Back up and replace co-op save?" : "Copy vanilla characters?",
+    pair.Destination, "Copy save",
+    () => run("copy-save", {Source: pair.Source, Path: pair.Destination, Replace: pair.Replace}, "Copying save…"),
+  );
+};
+el("profile").onchange = controls;
+el("shortcut").onclick = () => run("shortcut", {Path: el("profile").value}, "Adding Steam shortcut…");
+
+(async () => {
+  busy = true;
+  controls();
+  notice("Looking for Elden Ring…");
+  try {
+    state = await bridge().Snapshot();
+    render(true);
+    notice("");
+  } catch (error) {
+    notice(error.message || String(error), true);
+  } finally {
+    busy = false;
+    controls();
+  }
+})();

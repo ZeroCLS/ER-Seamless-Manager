@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ER Seamless Manager
+Comment=Install and manage Elden Ring Seamless Co-op
+Exec=er-seamless-manager
+Icon=er-seamless-manager
+Terminal=false
+Categories=Game;
+Keywords=Elden Ring;Seamless Co-op;Steam;Proton;
