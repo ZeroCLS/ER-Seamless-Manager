@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="manager-token" content="{{.}}">
+<title>Seamless Manager</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+<header><span>Elden Ring</span><h1>Seamless Manager</h1></header>
+<nav aria-label="Manager views">
+<button id="overview-tab" aria-controls="overview" aria-pressed="true">Overview</button>
+<button id="settings-tab" aria-controls="settings" aria-pressed="false">Mod settings</button>
+</nav>
+<p id="notice" role="status" hidden></p>
+<div id="overview">
+<section>
+<h2>Game location</h2>
+<form id="folder-form">
+<label for="folder">Elden Ring folder</label>
+<div class="row"><input id="folder" type="text" list="games" spellcheck="false" required><datalist id="games"></datalist><button>Use folder</button></div>
+</form>
+</section>
+<section>
+<h2>Seamless Co-op</h2>
+<dl><div><dt>Status</dt><dd id="status">Detecting</dd></div><div><dt>Installed version</dt><dd id="installed">—</dd></div><div><dt>Upstream release</dt><dd id="latest">—</dd></div></dl>
+<div class="row actions"><button id="check">Check for updates</button><button id="install" class="primary" disabled>Install</button></div>
+</section>
+<section>
+<h2>Copy vanilla characters</h2>
+<p id="save-copy-help"></p>
+<div id="save-choices" hidden>
+<label for="save-copy-choice">Vanilla save and co-op destination</label>
+<select id="save-copy-choice"></select>
+<p id="save-paths"></p>
+</div>
+<div class="row actions">
+<button id="rescan-saves">Rescan saves</button>
+<button id="copy-save" class="primary" disabled>Copy to Seamless Co-op</button>
+</div>
+</section>
+<section>
+<h2>Steam shortcut</h2>
+<p id="steam-help"></p>
+<label for="profiles">Steam account</label>
+<div class="row"><select id="profiles"></select><button id="shortcut">Add non-Steam game</button></div>
+</section>
+</div>
+<section id="settings" hidden>
+<h2>Mod settings</h2>
+<p id="settings-help"></p>
+<form id="settings-form">
+<div id="fields"></div>
+<button class="primary" id="save">Save settings</button>
+</form>
+</section>
+</main>
+</body>
+</html>
