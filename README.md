@@ -14,36 +14,24 @@ curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github
 
 ## 1. Install the manager
 
-### Steam Deck and SteamOS
+### Steam Deck and other Linux PCs (x86-64)
 
-1. **Switch to Desktop Mode.** Press the **Steam** button and choose **Power → Switch to Desktop**.
+**Use the Flatpak.** It uses a shared runtime that Flatpak can install for you.
+
+1. **On Steam Deck, switch to Desktop Mode.** Press the **Steam** button and choose **Power → Switch to Desktop**. On other Linux PCs, start with step 2.
 
    *This gives you access to the desktop apps you’ll use to install the manager.*
 2. Download [ER-Seamless-Manager-x86_64.flatpak](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.0.1/ER-Seamless-Manager-x86_64.flatpak) to your **Downloads** folder.
-3. Open the desktop application menu in the bottom-left corner and search for **Konsole**. Open it, paste this command, and press **Enter**.
+3. **Open Konsole on Steam Deck, or Terminal on another Linux PC.** Paste this command and press **Enter**. If your PC says `flatpak` is missing, install **Flatpak** with your distribution’s package manager, then try again.
 
    ```sh
    flatpak install --user --or-update "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak"
    ```
 
    *This installs the manager from your Downloads folder. If you’re asked to add Flathub or install the GNOME runtime, accept so the manager gets the files it needs to open.*
-4. Open **ER Seamless Manager** from the desktop application menu. Stay in Desktop Mode while setting up the mod and its Steam shortcut below.
+4. Open **ER Seamless Manager** from the desktop application menu. On Steam Deck, stay in Desktop Mode while setting up the mod and its Steam shortcut below.
 
 To update the manager, download the new Flatpak and run the install command again with the new file in Downloads.
-
-### Other Linux PCs (x86-64)
-
-1. Download **ER-Seamless-Manager-linux-x86_64.AppImage** from the release.
-2. Right-click the downloaded file and open **Properties → Permissions**. Enable **Allow executing file as program**. If your file manager uses different wording, run the first command below from your Downloads folder.
-3. Double-click the AppImage. On Ubuntu 24.04 and newer, install WebKitGTK 4.1 if the window doesn't open. The AppImage uses your system’s WebKitGTK runtime.
-
-   ```sh
-   chmod +x ER-Seamless-Manager-linux-x86_64.AppImage
-   sudo apt install libwebkit2gtk-4.1-0
-   ./ER-Seamless-Manager-linux-x86_64.AppImage
-   ```
-
-   If you see a FUSE error, run `./ER-Seamless-Manager-linux-x86_64.AppImage --appimage-extract-and-run` from the same folder. On other distributions, look for WebKitGTK **4.1** in your package manager.
 
 ### Windows x86-64 · untested
 
