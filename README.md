@@ -54,11 +54,15 @@ To update the manager, download the new Flatpak and run the install command agai
 
    *The manager checks for the latest release from the mod author and downloads it for you. Everyone in your group should use the same mod version.* [Seamless Co-op releases](https://github.com/yuiamoroll/EldenRingSeamlessCoopRelease/releases)
 
+   **Setup screenshot.** The manager has found the game folder and is ready for you to click **Check for updates**.
+
    ![Setup screen showing the game folder and Check for updates button](docs/screenshots/setup.png)
 
 4. **Open Mod settings, enter your Co-op password, and click Save settings.**
 
    *Ask your friends what password to use. Everyone needs the same one to play together.*
+
+   **Mod settings screenshot.** Enter your group password in the first field, then click **Save settings**.
 
    ![Mod settings screen showing the Co-op password field and Save settings button](docs/screenshots/mod-settings.png)
 
@@ -71,6 +75,8 @@ To update the manager, download the new Flatpak and run the install command agai
 2. **In the manager, open Steam shortcut.** Choose your account under **Steam account** and click **Add non-Steam game**.
 
    *This gives Seamless Co-op its own Play button in your Steam library.*
+
+   **Steam shortcut screenshot.** When your Steam account is selected, click **Add non-Steam game**.
 
    ![Steam shortcut screen showing an example Steam account and the Add non-Steam game button](docs/screenshots/steam-shortcut.png)
 
@@ -91,6 +97,8 @@ To update the manager, download the new Flatpak and run the install command agai
 2. **Click Copy to Seamless Co-op, then Copy save.** If you see more than one save, choose the one you want and check **Copy from** and **Copy to** before confirming.
 
    *The manager makes a separate copy of your regular Elden Ring save for co-op. If you have co-op progress already, the manager backs it up before replacing the co-op save.*
+
+   **Save files screenshot.** This shows what you’ll see when the manager has found both saves and is ready to copy your characters.
 
    ![Save files screen showing the save paths and Copy to Seamless Co-op button](docs/screenshots/save-files.png)
 
