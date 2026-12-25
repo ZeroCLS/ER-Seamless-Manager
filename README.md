@@ -6,7 +6,7 @@ Set up **Elden Ring Seamless Co-op** with your friends. The manager finds your S
 
 **[Download ER Seamless Manager 1.0.1](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/tag/1.0.1)**
 
-**Steam Deck TL;DR** · Switch to Desktop Mode, open **Konsole**, and paste this line to download and install the manager.
+**Steam Deck quick install** · Switch to Desktop Mode, open **Konsole**, and paste this line to download and install the manager.
 
 ```sh
 curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.0.1/ER-Seamless-Manager-x86_64.flatpak" && flatpak install --user --or-update "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak"
@@ -16,7 +16,9 @@ curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github
 
 ### Steam Deck and SteamOS
 
-1. On Steam Deck, press the **Steam** button and choose **Power → Switch to Desktop**.
+1. **Switch to Desktop Mode.** Press the **Steam** button and choose **Power → Switch to Desktop**.
+
+   *This gives you access to the desktop apps you’ll use to install the manager.*
 2. Download [ER-Seamless-Manager-x86_64.flatpak](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.0.1/ER-Seamless-Manager-x86_64.flatpak) to your **Downloads** folder.
 3. Open the desktop application menu in the bottom-left corner and search for **Konsole**. Open it, paste this command, and press **Enter**.
 
@@ -24,7 +26,7 @@ curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github
    flatpak install --user --or-update "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak"
    ```
 
-   If Flatpak asks to add **Flathub** or install the **GNOME runtime**, accept. The first install may take a few minutes while the runtime downloads.
+   *This installs the manager from your Downloads folder. If you’re asked to add Flathub or install the GNOME runtime, accept so the manager gets the files it needs to open.*
 4. Open **ER Seamless Manager** from the desktop application menu. Stay in Desktop Mode while setting up the mod and its Steam shortcut below.
 
 To update the manager, download the new Flatpak and run the install command again with the new file in Downloads.
@@ -50,32 +52,81 @@ To update the manager, download the new Flatpak and run the install command agai
 
 **Windows testing and SmartScreen.** The Windows installer and portable executable were built but have yet to be run on Windows. Both files are unsigned because code signing is outside the maintainer’s budget. SmartScreen may show an unknown-publisher or unrecognized-app warning for the download. That warning can reflect signing or reputation. Verify the download came from this repository and use the release checksums if you want to confirm the file matches. [Microsoft SmartScreen documentation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
-## 2. Install and configure Seamless Co-op
+## 2. Install Seamless Co-op and set your group password
 
-1. Install **Elden Ring** in Steam. Quit Elden Ring and the co-op launcher before installing the mod, updating it, or copying characters.
-2. Open **ER Seamless Manager → Setup**. When a game folder is listed, the manager has already found it. Otherwise, click **Browse** and choose the Elden Ring folder. In Steam you can find it under **Elden Ring → Manage → Browse local files**.
-3. Click **Check for updates**, then **Install mod** and confirm. If the mod is installed already, review the release details on the mod author’s GitHub page before choosing **Install release**. Use the same mod version as your friends. [Seamless Co-op releases](https://github.com/yuiamoroll/EldenRingSeamlessCoopRelease/releases)
-4. Open **Mod settings**. Enter a **Co-op password** shared by everyone in your group and click **Save settings**.
+1. **Install Elden Ring in Steam and close the game if it’s running.**
 
-## 3. Launch the mod through Steam
+   *Closing the game lets the manager install the mod while the game files are free to use.*
 
-1. In the Steam window, choose **Steam → Exit**. If the window is already closed, right-click the Steam icon near the clock and choose **Exit**.
-2. In the manager, open **Steam shortcut**, choose your Steam account, and click **Add non-Steam game**.
-3. Reopen Steam. Find **Elden Ring Seamless Co-op** in your library.
-4. **Linux only:** open the shortcut’s **Properties → Compatibility**. Enable **Force the use of a specific Steam Play compatibility tool** and select Proton.
-5. Click **Play** on the **Elden Ring Seamless Co-op** shortcut. For help starting a session, see the mod’s own guide. [Seamless Co-op install and play guide](https://ersc-docs.github.io/how-to-install-and-update/)
+2. **Open ER Seamless Manager and select Setup.** If **Game folder** is already filled in, go to the next step. If it’s empty, click **Browse…** and choose your Elden Ring folder.
 
-On Steam Deck, you can now open **Return to Gaming Mode** on the desktop. Find the shortcut under **Library → Non-Steam**.
+   *This tells the manager where to put the mod. To find the folder, open Elden Ring in Steam and choose **Manage → Browse local files**.*
 
-## Optional: Copy your existing characters
+3. **Click Check for updates, then Install mod.** Click **Install** to confirm.
 
-1. **Linux only:** Launch Seamless Co-op to its main menu once with the same Steam account you use for vanilla Elden Ring. Quit the game.
-2. Open **Save files** in the manager and click **Rescan saves**.
-3. Review the source and destination, click **Copy to Seamless Co-op**, and confirm. The manager copies your vanilla save and backs up any co-op save it replaces. [Seamless Co-op save FAQ](https://ersc-docs.github.io/faq/#general-use)
+   *The manager checks for the latest release from the mod author and downloads it for you. Everyone in your group should use the same mod version.* [Seamless Co-op releases](https://github.com/yuiamoroll/EldenRingSeamlessCoopRelease/releases)
+
+   ![Setup screen showing the game folder and Check for updates button](docs/screenshots/setup.png)
+
+4. **Open Mod settings, enter your Co-op password, and click Save settings.**
+
+   *Ask your friends what password to use. Everyone needs the same one to play together.*
+
+   ![Mod settings screen showing the Co-op password field and Save settings button](docs/screenshots/mod-settings.png)
+
+## 3. Add Seamless Co-op to Steam and play
+
+1. **In Steam, choose Steam → Exit.** If you’ve already closed the window, right-click the Steam icon near the clock and choose **Exit**.
+
+   *Steam needs to be fully closed so the manager can save the shortcut to your library.*
+
+2. **In the manager, open Steam shortcut.** Choose your account under **Steam account** and click **Add non-Steam game**.
+
+   *This gives Seamless Co-op its own Play button in your Steam library.*
+
+   ![Steam shortcut screen showing an example Steam account and the Add non-Steam game button](docs/screenshots/steam-shortcut.png)
+
+3. **Reopen Steam and find Elden Ring Seamless Co-op in your library.** On **Steam Deck and Linux**, open the shortcut’s **Properties → Compatibility**, turn on **Force the use of a specific Steam Play compatibility tool**, and choose Proton. On **Windows**, go straight to the next step.
+
+   *Proton lets the Windows mod launcher run on Steam Deck and Linux.*
+
+4. **Click Play on Elden Ring Seamless Co-op.** To play with a character you already have, follow the optional steps below first.
+
+   *On Steam Deck, you can use **Return to Gaming Mode** and find the shortcut under **Library → Non-Steam**.* [Seamless Co-op play guide](https://ersc-docs.github.io/how-to-install-and-update/)
+
+## Optional: Bring your existing characters into co-op
+
+1. **Close Elden Ring and open Save files in the manager.**
+
+   *The manager needs the game closed so it can safely write the copy.*
+
+2. **Click Copy to Seamless Co-op, then Copy save.** If you see more than one save, choose the one you want and check **Copy from** and **Copy to** before confirming.
+
+   *The manager makes a separate copy of your regular Elden Ring save for co-op. If you have co-op progress already, the manager backs it up before replacing the co-op save.*
+
+   ![Save files screen showing the save paths and Copy to Seamless Co-op button](docs/screenshots/save-files.png)
+
+3. **Open Elden Ring Seamless Co-op from Steam and load your character.**
+
+<details>
+<summary>What if the copy button is greyed out?</summary>
+
+- **Steam Deck and Linux:** If the manager asks you to launch Seamless Co-op, start it from the Steam shortcut with the same account you used for regular Elden Ring. Reach the main menu, quit the game, then click **Rescan saves** in **Save files**. The first launch gives the manager a co-op save to use as a guide for where to put your copy.
+- **Windows:** You can copy before your first co-op launch. The manager puts the co-op copy next to your regular save.
+- **If the manager can’t find your regular save:** Open Elden Ring from its usual Steam entry, create a character, and quit. Back in **Save files**, click **Rescan saves** to pick up the new save.
+
+[Seamless Co-op save FAQ](https://ersc-docs.github.io/faq/#general-use)
+
+</details>
+
+*Screenshots show the desktop Linux app with example Steam paths and saves.*
 
 ## Updating the mod later
 
-Quit Elden Ring and use **Setup → Check for updates → Install release**. The installer preserves matching settings and keeps a backup of the previous mod files in the game folder. An installation performed outside the manager may show its version as **Unknown**.
+1. **Close Elden Ring, open Setup, and click Check for updates.**
+2. **If a newer version is available, click Install release, then Install.**
+
+   *The manager keeps a backup of the previous mod files and carries over settings that the new version still uses. If you installed the mod yourself, the manager may show the installed version as **Unknown**.*
 
 ## Build from source
 
