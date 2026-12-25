@@ -6,6 +6,12 @@ Set up **Elden Ring Seamless Co-op** with your friends. The manager finds your S
 
 **[Download ER Seamless Manager 1.0.1](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/tag/1.0.1)**
 
+**Steam Deck TL;DR** · Switch to Desktop Mode, open **Konsole**, and paste this line to download and install the manager.
+
+```sh
+curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.0.1/ER-Seamless-Manager-x86_64.flatpak" && flatpak install --user --or-update "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak"
+```
+
 ## 1. Install the manager
 
 ### Steam Deck and SteamOS
