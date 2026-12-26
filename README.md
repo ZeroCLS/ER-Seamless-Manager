@@ -33,12 +33,14 @@ curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github
 
 To update the manager, download the new Flatpak and run the install command again with the new file in Downloads.
 
-### Windows x86-64 · untested
+### Windows x86-64
 
 1. Download **ER-Seamless-Manager-windows-x86_64.msi**. Double-click it and follow the installer, then open **ER Seamless Manager** from Start. For a portable copy, download the matching **.exe** and open it directly.
 2. If Windows asks for WebView2, install the **Evergreen Runtime** from [Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download-section) and reopen the app.
 
-**Windows testing and SmartScreen.** The Windows installer and portable executable were built but have yet to be run on Windows. Both files are unsigned because code signing is outside the maintainer’s budget. SmartScreen may show an unknown-publisher or unrecognized-app warning for the download. That warning can reflect signing or reputation. Verify the download came from this repository and use the release checksums if you want to confirm the file matches. [Microsoft SmartScreen documentation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+**Windows testing.** The manager was tested and opens on Windows.
+
+**SmartScreen.** The installer and portable executable are unsigned because code signing is outside the maintainer’s budget. SmartScreen may show an unknown-publisher or unrecognized-app warning for the download. That warning can reflect signing or reputation. Verify the download came from this repository and use the release checksums if you want to confirm the file matches. [Microsoft SmartScreen documentation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
 ## 2. Install Seamless Co-op and set your group password
 
