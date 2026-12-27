@@ -252,6 +252,10 @@ func install(game string, rel release) (string, error) {
 		return "", err
 	}
 
+	if err := saveCoopPassword(newSettings, ""); err != nil {
+		return "", err
+	}
+
 	version, err := modHashes(stage)
 	if err != nil {
 		return "", err

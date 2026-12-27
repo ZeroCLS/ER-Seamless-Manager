@@ -60,7 +60,15 @@ function showSave() {
 }
 
 function render(resetFolder) {
-  if (resetFolder) el("folder").value = state.Game;
+  if (resetFolder) {
+    el("folder").value = state.Game;
+    el("find-game").hidden = Boolean(state.Game);
+  }
+  el("change-folder").hidden = !state.Game || !el("find-game").hidden;
+  const installed = state.Status === "Installed";
+  for (const id of ["setup-password", "setup-saves", "setup-launch"]) el(id).hidden = !installed;
+  el("launch-help").hidden = state.Platform !== "linux";
+  el("launch-steam").hidden = state.Platform !== "linux";
   el("libraries").replaceChildren(...(state.Games || []).map(game => new Option(game)));
   el("status").textContent = state.Status;
   el("status").classList.toggle("ok", state.Status === "Installed");
@@ -111,6 +119,7 @@ function render(resetFolder) {
 
 function controls() {
   for (const input of document.querySelectorAll("main button, main input, main select")) input.disabled = busy;
+  el("launch").disabled = busy || state?.Status !== "Installed";
   el("install").disabled = busy || !state?.Latest || !state?.Game;
   el("save").disabled = busy || !state?.Settings?.length;
   el("copy").disabled = busy || !currentSave();
@@ -126,6 +135,8 @@ async function run(action, fields = {}, message = "Working…") {
     const result = await bridge().Action({Action: action, ...fields});
     state = result.State;
     if (["select", "save", "install"].includes(action)) drafts.clear();
+    if (["select", "launch"].includes(action)) el("launch-password").value = "";
+    if (action === "launch") drafts.delete("password.cooppassword");
     render(action === "select");
     notice(result.Message || (action === "rescan-saves" ? "Save locations refreshed." : ""));
   } catch (error) {
@@ -159,6 +170,11 @@ el("folder-form").onsubmit = event => {
   event.preventDefault();
   selectFolder(el("folder").value);
 };
+el("change-folder").onclick = () => {
+  el("find-game").hidden = false;
+  el("change-folder").hidden = true;
+  el("folder").focus();
+};
 el("browse").onclick = async () => {
   try {
     const path = await bridge().ChooseFolder();
@@ -188,6 +204,15 @@ el("copy").onclick = () => {
     pair.Destination, "Copy save",
     () => run("copy-save", {Source: pair.Source, Path: pair.Destination, Replace: pair.Replace}, "Copying save…"),
   );
+};
+el("launch").onclick = () => {
+  const password = el("launch-password").value;
+  const action = () => run("launch", {Password: password}, "Launching Seamless Co-op…");
+  if (drafts.has("password.cooppassword")) {
+    confirmAction("Launch with the setup password?", "Your password edit in Mod settings has not been saved.", "Launch game", action);
+  } else {
+    action();
+  }
 };
 el("profile").onchange = controls;
 el("shortcut").onclick = () => run("shortcut", {Path: el("profile").value}, "Adding Steam shortcut…");

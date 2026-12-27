@@ -242,15 +242,8 @@ func writeShortcut(config, game string) (string, error) {
 	}
 
 	path := filepath.Join(config, "shortcuts.vdf")
-	data, err := os.ReadFile(path)
-	root := []vdfField{{key: "shortcuts"}}
-	if err == nil {
-		r := bytes.NewReader(data)
-		root, err = readVDF(r, 0)
-		if err != nil || r.Len() != 0 || len(root) != 1 || root[0].kind != 0 || !strings.EqualFold(root[0].key, "shortcuts") {
-			return "", fmt.Errorf("could not read existing Steam shortcuts")
-		}
-	} else if !os.IsNotExist(err) {
+	root, data, err := readShortcuts(path)
+	if err != nil {
 		return "", err
 	}
 
@@ -309,4 +302,45 @@ func writeShortcut(config, game string) (string, error) {
 		return "Shortcut added. Restart Steam, open the shortcut’s Properties → Compatibility, and select a Proton version.", nil
 	}
 	return "Shortcut added. Restart Steam to see it in your library.", nil
+}
+
+func readShortcuts(path string) ([]vdfField, []byte, error) {
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return []vdfField{{key: "shortcuts"}}, nil, nil
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	r := bytes.NewReader(data)
+	root, err := readVDF(r, 0)
+	if err != nil || r.Len() != 0 || len(root) != 1 || root[0].kind != 0 || !strings.EqualFold(root[0].key, "shortcuts") {
+		return nil, nil, fmt.Errorf("could not read existing Steam shortcuts")
+	}
+	return root, data, nil
+}
+
+func steamShortcutID(profile, launcher string) uint32 {
+	root, _, err := readShortcuts(filepath.Join(profile, "shortcuts.vdf"))
+	if err != nil {
+		return 0
+	}
+	for _, entry := range root[0].children {
+		var target string
+		var id uint32
+		for _, field := range entry.children {
+			switch strings.ToLower(field.key) {
+			case "exe":
+				target = filepath.Clean(strings.Trim(field.value, `"`))
+			case "appid":
+				if field.kind == 2 && len(field.value) == 4 {
+					id = binary.LittleEndian.Uint32([]byte(field.value))
+				}
+			}
+		}
+		if target == launcher && id&0x80000000 != 0 {
+			return id
+		}
+	}
+	return 0
 }

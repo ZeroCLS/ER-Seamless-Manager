@@ -22,7 +22,7 @@
     <header><h1 id="heading">Set up Seamless Co-op</h1><p id="description">Find your copy of Elden Ring and install the mod.</p></header>
     <p id="notice" role="status" hidden></p>
     <div id="setup" class="view">
-      <section class="card">
+      <section class="card" id="find-game" hidden>
         <div class="card-title"><span class="step">1</span><div><h2>Find Elden Ring</h2><p>Steam installations are detected automatically. You can also choose the folder yourself.</p></div></div>
         <form id="folder-form">
           <label for="folder">Game folder</label>
@@ -30,13 +30,22 @@
         </form>
       </section>
       <section class="card">
-        <div class="card-title"><span class="step">2</span><div><h2>Install or update Seamless Co-op</h2><p>Check the mod author’s GitHub release, then choose whether to install it.</p></div><span id="status" class="badge">Looking for game</span></div>
+        <div class="card-title"><span class="step">2</span><div><h2>Install or update Seamless Co-op</h2><p>Find the latest release from the mod author, then choose whether to install it.</p></div><span id="status" class="badge">Looking for game</span></div>
         <dl><div><dt>Installed version</dt><dd id="installed">—</dd></div><div><dt>Upstream release</dt><dd id="latest">—</dd></div></dl>
-        <div class="row"><button id="check">Check for updates</button><button id="install" class="primary" disabled>Install mod</button></div>
+        <div class="row"><button id="check">Find the latest version</button><button id="install" class="primary" disabled>Install mod</button><button id="change-folder" hidden>Change game folder</button></div>
       </section>
-      <section class="card">
-        <div class="card-title"><span class="step">3</span><div><h2>Get ready to play</h2><p>Set the same co-op password as your friends. Add the launcher to Steam to play through your library.</p></div></div>
-        <div class="row"><button data-view="settings">Open mod settings</button><button data-view="steam">Set up Steam shortcut</button></div>
+      <section class="card" id="setup-password" hidden>
+        <div class="card-title"><span class="step">3</span><div><h2>Set your co-op password</h2><p>Everyone in your group needs the same password. Leave this field blank to keep your saved password or use 1234 if none is set.</p></div></div>
+        <label for="launch-password">Co-op password to save on launch</label>
+        <input id="launch-password" type="password" autocomplete="off">
+      </section>
+      <section class="card" id="setup-saves" hidden>
+        <div class="card-title"><span class="step">4</span><div><h2>Copy vanilla characters (optional)</h2><p>Bring your existing characters into Seamless Co-op, or skip this step to start fresh.</p></div></div>
+        <div class="row"><button data-view="saves">Copy vanilla characters</button></div>
+      </section>
+      <section class="card" id="setup-launch" hidden>
+        <div class="card-title"><span class="step">5</span><div><h2>Play Seamless Co-op</h2><p id="launch-help" hidden>On Steam Deck and Linux, set up the Steam shortcut and choose Proton before your first launch.</p></div></div>
+        <div class="row"><button id="launch-steam" data-view="steam" hidden>Set up Steam shortcut</button><button id="launch" class="primary" disabled>Launch game</button></div>
       </section>
     </div>
     <div id="settings" class="view" hidden>

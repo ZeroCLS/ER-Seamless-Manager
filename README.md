@@ -4,12 +4,12 @@
 
 Set up **Elden Ring Seamless Co-op** with your friends. The manager finds your Steam installation, downloads the mod, and walks you through the password and Steam shortcut. It opens in its own desktop window.
 
-**[Download ER Seamless Manager 1.0.1](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/tag/1.0.1)**
+**[Download ER Seamless Manager 1.1.0](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/tag/1.1.0)**
 
 **Steam Deck quick install** · Switch to Desktop Mode, open **Konsole**, and paste this line to download and install the manager.
 
 ```sh
-curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.0.1/ER-Seamless-Manager-x86_64.flatpak" && flatpak install --user --or-update "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak"
+curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.1.0/ER-Seamless-Manager-x86_64.flatpak" && flatpak install --user --or-update "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak"
 ```
 
 ## 1. Install the manager
@@ -21,7 +21,7 @@ curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github
 1. **On Steam Deck, switch to Desktop Mode.** Press the **Steam** button and choose **Power → Switch to Desktop**. On other Linux PCs, start with step 2.
 
    *This gives you access to the desktop apps you’ll use to install the manager.*
-2. Download [ER-Seamless-Manager-x86_64.flatpak](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.0.1/ER-Seamless-Manager-x86_64.flatpak) to your **Downloads** folder.
+2. Download [ER-Seamless-Manager-x86_64.flatpak](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.1.0/ER-Seamless-Manager-x86_64.flatpak) to your **Downloads** folder.
 3. **Open Konsole on Steam Deck, or Terminal on another Linux PC.** Paste this command and press **Enter**. If your PC says `flatpak` is missing, install **Flatpak** with your distribution’s package manager, then try again.
 
    ```sh
@@ -38,7 +38,7 @@ To update the manager, download the new Flatpak and run the install command agai
 1. Download **ER-Seamless-Manager-windows-x86_64.msi**. Double-click it and follow the installer, then open **ER Seamless Manager** from Start. For a portable copy, download the matching **.exe** and open it directly.
 2. If Windows asks for WebView2, install the **Evergreen Runtime** from [Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download-section) and reopen the app.
 
-**Windows testing.** The manager was tested and opens on Windows.
+**Windows testing.** A previous release was verified to open on Windows. The 1.1.0 Windows packages were built on Linux.
 
 **SmartScreen.** The installer and portable executable are unsigned because code signing is outside the maintainer’s budget. SmartScreen may show an unknown-publisher or unrecognized-app warning for the download. That warning can reflect signing or reputation. Verify the download came from this repository and use the release checksums if you want to confirm the file matches. [Microsoft SmartScreen documentation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
@@ -48,25 +48,25 @@ To update the manager, download the new Flatpak and run the install command agai
 
    *Closing the game lets the manager install the mod while the game files are free to use.*
 
-2. **Open ER Seamless Manager and select Setup.** If **Game folder** is already filled in, go to the next step. If it’s empty, click **Browse…** and choose your Elden Ring folder.
+2. **Open ER Seamless Manager and select Setup.** If **Find Elden Ring** appears, click **Browse…**, choose your Elden Ring folder, and click **Use folder**.
 
    *This tells the manager where to put the mod. To find the folder, open Elden Ring in Steam and choose **Manage → Browse local files**.*
 
-3. **Click Check for updates, then Install mod.** Click **Install** to confirm.
+3. **Click Find the latest version, then Install mod.** Click **Install** to confirm.
 
    *The manager checks for the latest release from the mod author and downloads it for you. Everyone in your group should use the same mod version.* [Seamless Co-op releases](https://github.com/yuiamoroll/EldenRingSeamlessCoopRelease/releases)
 
-   **Setup screenshot.** The manager has found the game folder and is ready for you to click **Check for updates**.
+   ![Setup with Elden Ring already detected and the Find the latest version button visible](docs/screenshots/setup.png)
 
-   ![Setup screen showing the game folder and Check for updates button](docs/screenshots/setup.png)
+4. **Under Set your co-op password, enter the password your group uses.** The manager saves it when you click **Launch game**. If you leave the field empty, the manager keeps your saved password or uses `1234` if none is set. You can also change the password in **Mod settings**.
 
-4. **Open Mod settings, enter your Co-op password, and click Save settings.**
+   ![Mod settings screen showing the co-op password field and Save settings button](docs/screenshots/mod-settings.png)
 
-   *Ask your friends what password to use. Everyone needs the same one to play together.*
+5. **To bring over existing characters, click Copy vanilla characters.** See [Copy vanilla characters](#optional-bring-your-existing-characters-into-co-op) for the save-copy steps. You can skip this and go straight to **Launch game**.
 
-   **Mod settings screenshot.** Enter your group password in the first field, then click **Save settings**.
+6. **Click Launch game.** On Steam Deck and Linux, complete the Steam shortcut setup below before launching from the manager.
 
-   ![Mod settings screen showing the Co-op password field and Save settings button](docs/screenshots/mod-settings.png)
+   ![Setup after installation showing the co-op password field, optional character copy, and Launch game button](docs/screenshots/setup-installed.png)
 
 ## 3. Add Seamless Co-op to Steam and play
 
@@ -86,7 +86,7 @@ To update the manager, download the new Flatpak and run the install command agai
 
    *Proton lets the Windows mod launcher run on Steam Deck and Linux.*
 
-4. **Click Play on Elden Ring Seamless Co-op.** To play with a character you already have, follow the optional steps below first.
+4. **Return to Setup in the manager and click Launch game.** You can also click **Play** on Elden Ring Seamless Co-op in Steam. To play with a character you already have, follow the optional steps below first.
 
    *On Steam Deck, you can use **Return to Gaming Mode** and find the shortcut under **Library → Non-Steam**.* [Seamless Co-op play guide](https://ersc-docs.github.io/how-to-install-and-update/)
 
@@ -121,7 +121,7 @@ To update the manager, download the new Flatpak and run the install command agai
 
 ## Updating the mod later
 
-1. **Close Elden Ring, open Setup, and click Check for updates.**
+1. **Close Elden Ring, open Setup, and click Find the latest version.**
 2. **If a newer version is available, click Install release, then Install.**
 
    *The manager keeps a backup of the previous mod files and carries over settings that the new version still uses. If you installed the mod yourself, the manager may show the installed version as **Unknown**.*
@@ -154,7 +154,7 @@ The Windows build can be cross-compiled with CGO disabled. Generate the executab
 
 ```sh
 mkdir -p dist
-go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon web/logo.png --manifest gui --product-name 'ER Seamless Manager' --product-version 1.0.0 --file-version 1.0.0
+go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon web/logo.png --manifest gui --product-name 'ER Seamless Manager' --product-version 1.1.0 --file-version 1.1.0
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -tags production -ldflags=-H=windowsgui -o dist/ER-Seamless-Manager-windows-x86_64.exe .
 python3 -c "from PIL import Image; Image.open('web/logo.png').save('dist/er-seamless-manager.ico')"
 wixl -a x64 -o dist/ER-Seamless-Manager-windows-x86_64.msi packaging/windows.wxs

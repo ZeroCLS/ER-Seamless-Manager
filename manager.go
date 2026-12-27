@@ -71,6 +71,7 @@ func exists(path string) bool {
 
 type request struct {
 	Action, Path, Tag string
+	Password          string
 	Source            string
 	Replace           bool
 	Values            map[string]string
@@ -128,9 +129,20 @@ func (m *manager) act(req request) (string, error) {
 			return "", fmt.Errorf("check the release before installing")
 		}
 		return install(m.game, m.release)
+	case "launch":
+		if !complete(m.game) {
+			return "", fmt.Errorf("install Seamless Co-op first")
+		}
+		if err := saveCoopPassword(filepath.Join(m.game, modDir, settingsName), req.Password); err != nil {
+			return "", err
+		}
+		return m.launch()
 	case "shortcut":
 		for _, profile := range m.state().Profiles {
 			if req.Path == profile {
+				if err := saveCoopPassword(filepath.Join(m.game, modDir, settingsName), ""); err != nil {
+					return "", err
+				}
 				return addShortcut(profile, m.game)
 			}
 		}
@@ -169,11 +181,29 @@ func (m *manager) act(req request) (string, error) {
 				return "", fmt.Errorf("settings must be single-line values")
 			}
 		}
-		if err := atomicWrite(path, []byte(editINI(string(data), req.Values)), 0600); err != nil {
+		if err := atomicWrite(path, []byte(withCoopPassword(editINI(string(data), req.Values), "")), 0600); err != nil {
 			return "", err
 		}
 		return "Settings saved.", nil
 	default:
 		return "", fmt.Errorf("unknown action")
 	}
+}
+
+func saveCoopPassword(path, password string) error {
+	if strings.ContainsAny(password, "\r\n\x00") {
+		return fmt.Errorf("the co-op password must be a single-line value")
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("read co-op settings: %w", err)
+	}
+	updated := withCoopPassword(string(data), strings.TrimSpace(password))
+	if updated == string(data) {
+		return nil
+	}
+	if err := atomicWrite(path, []byte(updated), 0600); err != nil {
+		return fmt.Errorf("save co-op password: %w", err)
+	}
+	return nil
 }

@@ -57,3 +57,44 @@ func editINI(text string, values map[string]string) string {
 		return head + "= " + value + suffix
 	})
 }
+
+const passwordID = "password.cooppassword"
+const defaultPassword = "1234"
+
+func withCoopPassword(text, password string) string {
+	found := false
+	for _, field := range parseINI(text) {
+		if field.ID == passwordID {
+			found = true
+			if password == "" && field.Value != "" {
+				password = field.Value
+			}
+		}
+	}
+	if password == "" {
+		password = defaultPassword
+	}
+	if found {
+		return editINI(text, map[string]string{passwordID: password})
+	}
+
+	newline := "\n"
+	if strings.Contains(text, "\r\n") {
+		newline = "\r\n"
+	}
+	entry := "cooppassword = " + password + newline
+	lines := strings.SplitAfter(text, "\n")
+	for i, line := range lines {
+		if strings.EqualFold(strings.TrimSpace(strings.TrimPrefix(line, "\ufeff")), "[PASSWORD]") {
+			head := strings.Join(lines[:i+1], "")
+			if !strings.HasSuffix(head, "\n") {
+				head += newline
+			}
+			return head + entry + strings.Join(lines[i+1:], "")
+		}
+	}
+	if text != "" && !strings.HasSuffix(text, "\n") {
+		text += newline
+	}
+	return text + "[PASSWORD]" + newline + entry
+}
