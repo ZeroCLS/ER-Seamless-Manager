@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="ER Seamless Manager" Language="1033" Version="1.1.0"
+  <Product Id="*" Name="ER Seamless Manager" Language="1033" Version="1.1.1"
            Manufacturer="ZeroCLS" UpgradeCode="E85871FE-37A5-4598-9254-AF9B277FE929">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of ER Seamless Manager is already installed." />

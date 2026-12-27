@@ -201,8 +201,11 @@ el("copy").onclick = () => {
   if (!pair) return;
   confirmAction(
     pair.Replace ? "Back up and replace co-op save?" : "Copy vanilla characters?",
-    pair.Destination, "Copy save",
-    () => run("copy-save", {Source: pair.Source, Path: pair.Destination, Replace: pair.Replace}, "Copying save…"),
+    state.Flatpak ? "Exit Elden Ring first. Continue only once the game is closed. Copy to " + pair.Destination : pair.Destination,
+    "Copy save",
+    () => run("copy-save", {
+      Source: pair.Source, Path: pair.Destination, Replace: pair.Replace, ConfirmedClosed: state.Flatpak,
+    }, "Copying save…"),
   );
 };
 el("launch").onclick = () => {
@@ -215,7 +218,15 @@ el("launch").onclick = () => {
   }
 };
 el("profile").onchange = controls;
-el("shortcut").onclick = () => run("shortcut", {Path: el("profile").value}, "Adding Steam shortcut…");
+el("shortcut").onclick = () => {
+  const path = el("profile").value;
+  const action = () => run("shortcut", {Path: path, ConfirmedClosed: state.Flatpak}, "Adding Steam shortcut…");
+  if (state.Flatpak) {
+    confirmAction("Is Steam fully closed?", "In Steam, choose Steam → Exit. Continue only once Steam has completely closed.", "Add non-Steam game", action);
+  } else {
+    action();
+  }
+};
 
 (async () => {
   busy = true;

@@ -15,6 +15,7 @@ type manager struct {
 }
 
 type state struct {
+	Flatpak                                                                         bool
 	SaveCopies                                                                      []saveCopy
 	SaveHelp                                                                        string
 	Game, Status, Installed, Latest, ReleaseTitle, Platform, SettingsError, Profile string
@@ -23,7 +24,7 @@ type state struct {
 }
 
 func (m *manager) state() state {
-	s := state{Game: m.game, Platform: runtime.GOOS, Latest: m.release.Tag, ReleaseTitle: m.release.Title}
+	s := state{Flatpak: inFlatpak(), Game: m.game, Platform: runtime.GOOS, Latest: m.release.Tag, ReleaseTitle: m.release.Title}
 	roots := m.roots
 	for _, game := range discover(m.roots) {
 		s.Games = append(s.Games, game.Dir)
@@ -64,17 +65,21 @@ func (m *manager) state() state {
 	return s
 }
 
+func inFlatpak() bool {
+	return runtime.GOOS == "linux" && regular("/.flatpak-info")
+}
+
 func exists(path string) bool {
 	_, err := os.Lstat(path)
 	return err == nil
 }
 
 type request struct {
-	Action, Path, Tag string
-	Password          string
-	Source            string
-	Replace           bool
-	Values            map[string]string
+	Action, Path, Tag        string
+	Password                 string
+	Source                   string
+	Replace, ConfirmedClosed bool
+	Values                   map[string]string
 }
 
 func (m *manager) act(req request) (string, error) {
@@ -138,16 +143,19 @@ func (m *manager) act(req request) (string, error) {
 		}
 		return m.launch()
 	case "shortcut":
+		if inFlatpak() && !req.ConfirmedClosed {
+			return "", fmt.Errorf("fully exit Steam and confirm it is closed before adding a shortcut")
+		}
 		for _, profile := range m.state().Profiles {
 			if req.Path == profile {
-				if err := saveCoopPassword(filepath.Join(m.game, modDir, settingsName), ""); err != nil {
-					return "", err
-				}
 				return addShortcut(profile, m.game)
 			}
 		}
 		return "", fmt.Errorf("select a Steam account")
 	case "copy-save":
+		if inFlatpak() && !req.ConfirmedClosed {
+			return "", fmt.Errorf("exit Elden Ring and confirm it is closed before copying saves")
+		}
 		for _, pair := range m.state().SaveCopies {
 			if req.Source != pair.Source || req.Path != pair.Destination {
 				continue

@@ -229,6 +229,9 @@ func addShortcut(config, game string) (string, error) {
 	if running {
 		return "", fmt.Errorf("fully exit Steam, then try again")
 	}
+	if err := saveCoopPassword(filepath.Join(game, modDir, settingsName), ""); err != nil {
+		return "", err
+	}
 	return writeShortcut(config, game)
 }
 

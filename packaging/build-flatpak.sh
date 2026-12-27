@@ -21,6 +21,7 @@ sed "s/^Icon=.*/Icon=$app_id/" packaging/er-seamless-manager.desktop > "$build/f
 flatpak build-finish --command=er-seamless-manager \
     --share=network --share=ipc --socket=x11 --device=dri \
     --filesystem='~/.steam' --filesystem='~/.local/share/Steam' \
+    --filesystem='~/.var/app/com.valvesoftware.Steam/.local/share/Steam' \
     --filesystem=/run/media --filesystem=/media --filesystem=/mnt \
     "$build"
 flatpak build-export --arch=x86_64 "$stage/repo" "$build" stable

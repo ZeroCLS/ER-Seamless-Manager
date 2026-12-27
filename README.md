@@ -4,12 +4,12 @@
 
 Set up **Elden Ring Seamless Co-op** with your friends. The manager finds your Steam installation, downloads the mod, and walks you through the password and Steam shortcut. It opens in its own desktop window.
 
-**[Download ER Seamless Manager 1.1.0](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/tag/1.1.0)**
+**[Download ER Seamless Manager 1.1.1](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/tag/1.1.1)**
 
 **Steam Deck quick install** · Switch to Desktop Mode, open **Konsole**, and paste this line to download and install the manager.
 
 ```sh
-curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.1.0/ER-Seamless-Manager-x86_64.flatpak" && flatpak install --user --or-update "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak"
+curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.1.1/ER-Seamless-Manager-x86_64.flatpak" && flatpak install --user --or-update "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak"
 ```
 
 ## 1. Install the manager
@@ -21,7 +21,7 @@ curl -fL -o "$HOME/Downloads/ER-Seamless-Manager-x86_64.flatpak" "https://github
 1. **On Steam Deck, switch to Desktop Mode.** Press the **Steam** button and choose **Power → Switch to Desktop**. On other Linux PCs, start with step 2.
 
    *This gives you access to the desktop apps you’ll use to install the manager.*
-2. Download [ER-Seamless-Manager-x86_64.flatpak](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.1.0/ER-Seamless-Manager-x86_64.flatpak) to your **Downloads** folder.
+2. Download [ER-Seamless-Manager-x86_64.flatpak](https://github.com/ZeroCLS/ER-Seamless-Manager/releases/download/1.1.1/ER-Seamless-Manager-x86_64.flatpak) to your **Downloads** folder.
 3. **Open Konsole on Steam Deck, or Terminal on another Linux PC.** Paste this command and press **Enter**. If your PC says `flatpak` is missing, install **Flatpak** with your distribution’s package manager, then try again.
 
    ```sh
@@ -38,7 +38,7 @@ To update the manager, download the new Flatpak and run the install command agai
 1. Download **ER-Seamless-Manager-windows-x86_64.msi**. Double-click it and follow the installer, then open **ER Seamless Manager** from Start. For a portable copy, download the matching **.exe** and open it directly.
 2. If Windows asks for WebView2, install the **Evergreen Runtime** from [Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download-section) and reopen the app.
 
-**Windows testing.** A previous release was verified to open on Windows. The 1.1.0 Windows packages were built on Linux.
+**Windows testing.** A previous release was verified to open on Windows. The 1.1.1 Windows packages were built on Linux.
 
 **SmartScreen.** The installer and portable executable are unsigned because code signing is outside the maintainer’s budget. SmartScreen may show an unknown-publisher or unrecognized-app warning for the download. That warning can reflect signing or reputation. Verify the download came from this repository and use the release checksums if you want to confirm the file matches. [Microsoft SmartScreen documentation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
@@ -74,7 +74,7 @@ To update the manager, download the new Flatpak and run the install command agai
 
    *Steam needs to be fully closed so the manager can save the shortcut to your library.*
 
-2. **In the manager, open Steam shortcut.** Choose your account under **Steam account** and click **Add non-Steam game**.
+2. **In the manager, open Steam shortcut.** Choose your account under **Steam account** and click **Add non-Steam game**. If asked, confirm only after Steam has fully closed.
 
    *This gives Seamless Co-op its own Play button in your Steam library.*
 
@@ -154,7 +154,7 @@ The Windows build can be cross-compiled with CGO disabled. Generate the executab
 
 ```sh
 mkdir -p dist
-go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon web/logo.png --manifest gui --product-name 'ER Seamless Manager' --product-version 1.1.0 --file-version 1.1.0
+go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon web/logo.png --manifest gui --product-name 'ER Seamless Manager' --product-version 1.1.1 --file-version 1.1.1
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -tags production -ldflags=-H=windowsgui -o dist/ER-Seamless-Manager-windows-x86_64.exe .
 python3 -c "from PIL import Image; Image.open('web/logo.png').save('dist/er-seamless-manager.ico')"
 wixl -a x64 -o dist/ER-Seamless-Manager-windows-x86_64.msi packaging/windows.wxs
